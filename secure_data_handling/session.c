@@ -2,6 +2,15 @@
 #include <string.h>
 #include "session.h"
 
+/**
+ * session_create - allocates an independent session
+ * @id: identifier to copy
+ * @uid: user identifier
+ * @data: initial data
+ * @data_len: initial data length
+ *
+ * Return: new session or NULL on failure
+ */
 session_t *session_create(const char *id, unsigned int uid,
 			  const unsigned char *data, size_t data_len)
 {
@@ -42,12 +51,20 @@ session_t *session_create(const char *id, unsigned int uid,
 	return (s);
 }
 
+/**
+ * session_set_data - safely replaces the session data buffer
+ * @s: session to update
+ * @data: replacement data
+ * @data_len: replacement data length
+ *
+ * Return: 1 on success, 0 on failure
+ */
 int session_set_data(session_t *s, const unsigned char *data,
 		     size_t data_len)
 {
-	unsigned char *tmp;
+	unsigned char *new_data;
 
-	if (!s)
+	if (s == NULL)
 		return (0);
 
 	if (data_len == 0)
@@ -58,20 +75,25 @@ int session_set_data(session_t *s, const unsigned char *data,
 		return (1);
 	}
 
-	tmp = (unsigned char *)realloc(s->data, data_len);
-	s->data = tmp;
-
-	if (!s->data)
-	{
-		s->data_len = 0;
+	if (data == NULL)
 		return (0);
-	}
 
-	memcpy(s->data, data, data_len);
+	new_data = malloc(data_len);
+	if (new_data == NULL)
+		return (0);
+
+	memcpy(new_data, data, data_len);
+	free(s->data);
+	s->data = new_data;
 	s->data_len = data_len;
+
 	return (1);
 }
 
+/**
+ * session_destroy - releases session-owned allocations
+ * @s: session to destroy
+ */
 void session_destroy(session_t *s)
 {
 	if (s == NULL)
