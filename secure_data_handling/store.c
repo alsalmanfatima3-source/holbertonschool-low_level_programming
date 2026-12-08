@@ -161,25 +161,32 @@ int store_delete(store_t *st, const char *id, session_t **out)
 }
 
 /**
- * store_destroy - releases all sessions and nodes
- * @st: store to destroy
+ * store_destroy - safely clears all store nodes and sessions
+ * @st: store to clear
  */
 void store_destroy(store_t *st)
 {
 	node_t *cur, *next;
+	session_t *s;
 
 	if (st == NULL)
 		return;
 
 	cur = st->head;
+	st->head = NULL;
 
 	while (cur != NULL)
 	{
 		next = cur->next;
-		session_destroy(cur->sess);
+		s = cur->sess;
+
+		cur->next = NULL;
+		cur->sess = NULL;
+
+		if (s != NULL)
+			session_destroy(s);
+
 		free(cur);
 		cur = next;
 	}
-
-	st->head = NULL;
 }
